@@ -1,0 +1,31 @@
+#DEFINIR IMAGEN BASE
+FROM:UBUNTU:20.04
+#VARIABLE DE ENTORNO
+ENV DEBIAN_FRONTEND=noninteractive
+#ACTUALIZAR E INSTALAR PAQUETES
+RUN apt-get update && apt-get install -y \
+    python3_pip \
+    python3-dev \
+    build-essential \
+    wget \
+#LIMPIAR CACHE
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+#ACTUALIZAR PIP Y JUPYTER
+RUN pip3 install --upgrade pip && \
+    pip3 install jupyterlab
+#DEFINO WORK DIR
+WORKDIR /workspace
+#CREAR CARPETA JUPYTER
+RUN mkdir -p /root/jupyter
+#AGREGAR TOKEN DE JUPYTER
+RUN echo " c.NotebookApp.token = 'my_secure_token' " > /root/jupyter/jupyter_notebook_config.py
+#AGREGAR PASSWORD DE JUPYTER
+RUN echo " c.NotebookApp.password = 'sha1:your_hashed_password' ">> /root/jupyter/jupyter_notebook_config.py
+#AGREGAR OPEN BROWSER FALSE Y PUERTO
+RUN echo " c.NotebookApp.open_browser = False ">> /root/jupyter/jupyter_notebook_config.py && \
+    echo " c.NotebookApp.port = 8888 ">> /root/jupyter/jupyter_notebook_config.py
+#EXPOSE PUERTO DE JUPYTER
+EXPOSE 8888
+#COMANDO PARA INICIAR JUPYTER
+CMD ["jupyter", "notebook", "--port=8888", "--ip=0.0.0.0", "--allow-root", "--config=/root/jupyter/jupyter_notebook_config.py"]
